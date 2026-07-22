@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
-  <title>Zanieke & Ayushman Comic Chat</title>
-  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+  <title>Zanieke & Ayushman Chat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
   
   <style>
     :root {
       --bg-pink: #FF85A1;
       --bg-yellow: #FFD166;
       --accent-sunflower: #FFAA00;
-      --comic-black: #1A1A1A;
-      --bubble-bg: #FFF3B0;
+      --glass-white: rgba(255, 255, 255, 0.85);
+      --text-main: #2B2D42;
     }
 
     * {
@@ -27,43 +27,39 @@
       height: 100%;
       width: 100%;
       overflow: hidden;
-      background-color: var(--comic-black);
-      font-family: 'Comic Neue', cursive, sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #111;
+      color: var(--text-main);
     }
 
-    body {
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    /* Bouncing Background Layer (Low Opacity) */
+    /* Floating Background Layer */
     .bg-animation {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 1;
       overflow: hidden;
-      opacity: 0.25;
+      opacity: 0.2;
     }
 
     .bg-item {
       position: absolute;
-      font-size: 2.2rem;
-      animation: bounceFloat 8s infinite alternate ease-in-out;
+      font-size: 2.5rem;
+      animation: floatBg 10s infinite alternate ease-in-out;
     }
 
-    @keyframes bounceFloat {
-      0% { transform: translateY(0px) rotate(0deg) scale(1); }
-      50% { transform: translateY(-40px) rotate(15deg) scale(1.1); }
-      100% { transform: translateY(30px) rotate(-15deg) scale(0.9); }
+    @keyframes floatBg {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-30px) rotate(15deg); }
+      100% { transform: translateY(30px) rotate(-15deg); }
     }
 
     /* Modal Styling */
     #identity-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.9);
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
       z-index: 1000;
       display: flex;
       justify-content: center;
@@ -72,53 +68,57 @@
     }
 
     .modal-box {
-      background: var(--bg-yellow);
-      border: 5px solid var(--comic-black);
-      box-shadow: 8px 8px 0px var(--comic-black);
-      padding: 25px;
+      background: var(--glass-white);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      padding: 30px;
       text-align: center;
       max-width: 320px;
       width: 100%;
-      border-radius: 15px;
+      border-radius: 24px;
     }
 
     .modal-box h2 {
-      font-family: 'Bangers', cursive;
-      font-size: 2.2rem;
-      letter-spacing: 1px;
-      margin-bottom: 15px;
-      color: var(--comic-black);
+      font-weight: 800;
+      font-size: 1.8rem;
+      margin-bottom: 10px;
     }
 
     .modal-box input {
-      width: 90px;
+      width: 80px;
       text-align: center;
-      font-size: 2.2rem;
-      font-family: 'Bangers', cursive;
-      padding: 5px;
-      border: 4px solid var(--comic-black);
-      border-radius: 10px;
+      font-size: 1.8rem;
+      font-weight: 700;
+      padding: 10px;
+      border: 2px solid #E0E0E0;
+      border-radius: 16px;
       outline: none;
       text-transform: lowercase;
-      margin-bottom: 15px;
+      margin: 15px 0;
+      background: #FFF;
       user-select: auto;
     }
 
     .modal-box button {
       display: block;
       width: 100%;
-      padding: 12px;
-      font-family: 'Bangers', cursive;
-      font-size: 1.5rem;
-      background: var(--bg-pink);
-      color: white;
-      border: 3px solid var(--comic-black);
-      box-shadow: 4px 4px 0px var(--comic-black);
+      padding: 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: var(--accent-sunflower);
+      color: #FFF;
+      border: none;
+      border-radius: 16px;
       cursor: pointer;
-      border-radius: 8px;
+      box-shadow: 0 8px 16px rgba(255, 170, 0, 0.3);
+      transition: transform 0.2s ease;
     }
 
-    /* Layout Split */
+    .modal-box button:active {
+      transform: scale(0.98);
+    }
+
+    /* Main Split Container */
     .app-container {
       display: flex;
       width: 100%;
@@ -134,53 +134,55 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      padding: 10px;
-      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      padding: 16px;
       overflow: hidden;
     }
 
     #left-side {
-      background-color: rgba(255, 133, 161, 0.92);
-      border-right: 4px solid var(--comic-black);
+      background-color: var(--bg-pink);
+      border-right: 2px solid rgba(255, 255, 255, 0.4);
     }
 
     #right-side {
-      background-color: rgba(255, 209, 102, 0.92);
+      background-color: var(--bg-yellow);
     }
 
-    /* Header & Names */
+    /* Headers */
     .side-header {
-      font-family: 'Bangers', cursive;
-      font-size: 1.8rem;
+      font-weight: 800;
+      font-size: 1.6rem;
       text-align: center;
-      color: var(--comic-black);
-      text-shadow: 2px 2px 0px #FFF;
-      margin-bottom: 5px;
+      margin-bottom: 8px;
       z-index: 10;
+      letter-spacing: -0.5px;
     }
 
     /* Latest Sent Message Banner */
     .latest-banner {
-      background: #FFF;
-      border: 3px solid var(--comic-black);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-weight: bold;
+      background: var(--glass-white);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-weight: 700;
       font-size: 0.85rem;
-      margin-bottom: 10px;
-      box-shadow: 3px 3px 0px var(--comic-black);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
       z-index: 10;
-      min-height: 40px;
+      min-height: 48px;
       word-break: break-word;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .latest-label {
-      font-family: 'Bangers', cursive;
       color: var(--accent-sunflower);
-      margin-right: 5px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
-    /* Floating Canvas Area */
+    /* Bouncing Ball Canvas Area */
     .bubble-container {
       flex: 1;
       position: relative;
@@ -189,67 +191,66 @@
       overflow: hidden;
     }
 
-    /* Floating Speech Bubbles */
-    .bubble {
+    /* Bouncing Speech Bubbles */
+    .bouncing-ball {
       position: absolute;
-      background: var(--bubble-bg);
-      border: 3px solid var(--comic-black);
-      border-radius: 18px;
-      padding: 8px 12px;
+      background: #FFFFFF;
+      border-radius: 30px;
+      padding: 10px 16px;
       font-size: 0.9rem;
-      font-weight: bold;
-      color: var(--comic-black);
-      box-shadow: 3px 3px 0px var(--comic-black);
-      max-width: 85%;
+      font-weight: 700;
+      color: var(--text-main);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      max-width: 80%;
       word-break: break-word;
-      animation: floatAnim 5s ease-in-out infinite alternate;
-      z-index: 5;
+      pointer-events: none;
+      white-space: nowrap;
     }
 
-    @keyframes floatAnim {
-      0% { transform: translateY(0px) rotate(-3deg); }
-      100% { transform: translateY(-20px) rotate(3deg); }
-    }
-
-    /* Input Controls - Centered and iPhone Supported */
-    .input-area {
-      position: absolute;
-      bottom: calc(15px + env(safe-area-inset-bottom));
+    /* Exact Center Floating Input Box */
+    .center-input-overlay {
+      position: fixed;
+      top: 50%;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate(-50%, -50%);
+      z-index: 500;
       width: 90%;
-      display: flex;
-      gap: 6px;
-      z-index: 100;
-      padding: 6px;
-      background: #FFF;
-      border: 3px solid var(--comic-black);
-      border-radius: 12px;
-      box-shadow: 4px 4px 0px var(--comic-black);
+      max-width: 360px;
+      display: none;
+      background: var(--glass-white);
+      backdrop-filter: blur(12px);
+      padding: 8px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      gap: 8px;
     }
 
-    .input-area input {
+    .center-input-overlay input {
       flex: 1;
-      padding: 8px;
-      border: 2px solid var(--comic-black);
-      border-radius: 8px;
-      font-family: 'Comic Neue', cursive;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
       font-size: 0.95rem;
+      font-weight: 600;
       outline: none;
       background: #FFF;
       user-select: auto;
       -webkit-user-select: auto;
     }
 
-    .input-area button {
-      padding: 8px 12px;
-      font-family: 'Bangers', cursive;
-      font-size: 1.1rem;
+    .center-input-overlay button {
+      padding: 12px 18px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.95rem;
       background: var(--accent-sunflower);
       color: white;
-      border: 2px solid var(--comic-black);
-      border-radius: 8px;
+      border: none;
+      border-radius: 14px;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 170, 0, 0.3);
     }
   </style>
 </head>
@@ -258,48 +259,41 @@
   <div class="bg-animation">
     <div class="bg-item" style="top: 10%; left: 10%;">🌻</div>
     <div class="bg-item" style="top: 25%; left: 75%;">💖</div>
-    <div class="bg-item" style="top: 50%; left: 20%;">💕</div>
-    <div class="bg-item" style="top: 65%; left: 80%;">🌻</div>
-    <div class="bg-item" style="top: 80%; left: 15%;">💖</div>
-    <div class="bg-item" style="top: 40%; left: 60%;">🌻</div>
-    <div class="bg-item" style="top: 85%; left: 70%;">💗</div>
+    <div class="bg-item" style="top: 55%; left: 15%;">💕</div>
+    <div class="bg-item" style="top: 70%; left: 80%;">🌻</div>
+    <div class="bg-item" style="top: 85%; left: 30%;">💖</div>
   </div>
 
   <div id="identity-modal">
     <div class="modal-box">
-      <h2>WHO ARE YOU?</h2>
-      <p style="margin-bottom: 10px; font-weight: bold;">Type 'z' (Zanieke) or 'a' (Ayushman)</p>
+      <h2>Who are you?</h2>
+      <p style="color: #666; font-size: 0.9rem;">Type 'z' for Zanieke or 'a' for Ayushman</p>
       <input type="text" id="user-code" maxlength="1" placeholder="?" autofocus />
-      <button id="btn-enter">ENTER APP</button>
+      <button id="btn-enter">Enter</button>
     </div>
   </div>
 
   <div class="app-container">
     <div class="side" id="left-side">
-      <div class="side-header">ZANIEKE 🌻</div>
+      <div class="side-header">Zanieke 🌻</div>
       <div class="latest-banner">
-        <span class="latest-label">NEWEST:</span> <span id="zanieke-latest-text">...</span>
+        <span class="latest-label">Latest:</span> <span id="zanieke-latest-text">...</span>
       </div>
       <div class="bubble-container" id="zanieke-bubbles"></div>
-      
-      <div class="input-area" id="zanieke-input-container" style="display: none;">
-        <input type="text" id="zanieke-input" placeholder="Message..." />
-        <button id="zanieke-send">SEND</button>
-      </div>
     </div>
 
     <div class="side" id="right-side">
-      <div class="side-header">AYUSHMAN 💖</div>
+      <div class="side-header">Ayushman 💖</div>
       <div class="latest-banner">
-        <span class="latest-label">NEWEST:</span> <span id="ayushman-latest-text">...</span>
+        <span class="latest-label">Latest:</span> <span id="ayushman-latest-text">...</span>
       </div>
       <div class="bubble-container" id="ayushman-bubbles"></div>
-      
-      <div class="input-area" id="ayushman-input-container" style="display: none;">
-        <input type="text" id="ayushman-input" placeholder="Message..." />
-        <button id="ayushman-send">SEND</button>
-      </div>
     </div>
+  </div>
+
+  <div class="center-input-overlay" id="center-input-box">
+    <input type="text" id="chat-input" placeholder="Type a message..." />
+    <button id="send-btn">SEND</button>
   </div>
 
   <script type="module">
@@ -324,20 +318,15 @@
     const modal = document.getElementById("identity-modal");
     const userCodeInput = document.getElementById("user-code");
     const enterBtn = document.getElementById("btn-enter");
+    const centerInputBox = document.getElementById("center-input-box");
 
-    const zaniekeInputContainer = document.getElementById("zanieke-input-container");
-    const ayushmanInputContainer = document.getElementById("ayushman-input-container");
-
-    // Check Local Storage for Saved User
+    // Persistent User Identity Logic
     let currentUser = localStorage.getItem("chat_user_role");
 
     function setupUserRole(role) {
-      if (role === 'z') {
-        zaniekeInputContainer.style.display = "flex";
+      if (role === 'z' || role === 'a') {
         modal.style.display = "none";
-      } else if (role === 'a') {
-        ayushmanInputContainer.style.display = "flex";
-        modal.style.display = "none";
+        centerInputBox.style.display = "flex";
       }
     }
 
@@ -352,7 +341,7 @@
         currentUser = val;
         setupUserRole(currentUser);
       } else {
-        alert("Enter 'z' for Zanieke or 'a' for Ayushman!");
+        alert("Please enter 'z' for Zanieke or 'a' for Ayushman!");
       }
     }
 
@@ -362,13 +351,13 @@
     });
 
     // Send Message
-    function sendMessage(sender, inputId) {
-      const inputEl = document.getElementById(inputId);
+    function sendMessage() {
+      const inputEl = document.getElementById("chat-input");
       const text = inputEl.value.trim();
-      if (!text) return;
+      if (!text || !currentUser) return;
 
       push(messagesRef, {
-        sender: sender,
+        sender: currentUser,
         text: text,
         timestamp: Date.now()
       });
@@ -376,17 +365,12 @@
       inputEl.value = '';
     }
 
-    document.getElementById("zanieke-send").addEventListener("click", () => sendMessage('z', 'zanieke-input'));
-    document.getElementById("ayushman-send").addEventListener("click", () => sendMessage('a', 'ayushman-input'));
-
-    document.getElementById("zanieke-input").addEventListener("keypress", (e) => {
-      if (e.key === "Enter") sendMessage('z', 'zanieke-input');
-    });
-    document.getElementById("ayushman-input").addEventListener("keypress", (e) => {
-      if (e.key === "Enter") sendMessage('a', 'ayushman-input');
+    document.getElementById("send-btn").addEventListener("click", sendMessage);
+    document.getElementById("chat-input").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
     });
 
-    // Database Sync
+    // Realtime Listener
     onValue(messagesRef, (snapshot) => {
       const data = snapshot.val();
       if (!data) return;
@@ -396,6 +380,7 @@
       const zMessages = allMessages.filter(m => m.sender === 'z');
       const aMessages = allMessages.filter(m => m.sender === 'a');
 
+      // Update Latest Banners (Newest sentence shows on who wrote it)
       if (zMessages.length > 0) {
         document.getElementById("zanieke-latest-text").innerText = zMessages[zMessages.length - 1].text;
       }
@@ -403,32 +388,80 @@
         document.getElementById("ayushman-latest-text").innerText = aMessages[aMessages.length - 1].text;
       }
 
-      renderFloatingBubbles(zMessages, "ayushman-bubbles");
-      renderFloatingBubbles(aMessages, "zanieke-bubbles");
+      // Render Bouncing Bubbles across side containers
+      initBouncingBubbles(zMessages, "ayushman-bubbles");
+      initBouncingBubbles(aMessages, "zanieke-bubbles");
     });
 
-    // Unlimited Floating Bubbles Rendering
-    function renderFloatingBubbles(messageList, containerId) {
+    // Bouncing Ball Physics Engine
+    const activeAnimations = {};
+
+    function initBouncingBubbles(messageList, containerId) {
       const container = document.getElementById(containerId);
       container.innerHTML = "";
 
+      if (activeAnimations[containerId]) {
+        cancelAnimationFrame(activeAnimations[containerId]);
+      }
+
       if (messageList.length === 0) return;
 
-      messageList.forEach((msg, index) => {
-        const bubble = document.createElement("div");
-        bubble.className = "bubble";
-        bubble.innerText = msg.text;
+      const balls = [];
+      const containerRect = container.getBoundingClientRect();
 
-        // Spread out randomly over vertical/horizontal space
-        const topPos = (index * 12) % 70 + (Math.random() * 5);
-        const leftPos = Math.floor(Math.random() * 30) + 5;
+      messageList.forEach((msg) => {
+        const ball = document.createElement("div");
+        ball.className = "bouncing-ball";
+        ball.innerText = msg.text;
+        container.appendChild(ball);
+
+        const rect = ball.getBoundingClientRect();
         
-        bubble.style.top = `${topPos}%`;
-        bubble.style.left = `${leftPos}%`;
-        bubble.style.animationDelay = `${(index % 5) * 0.5}s`;
-
-        container.appendChild(bubble);
+        // Random velocities & starting coordinates
+        balls.push({
+          element: ball,
+          x: Math.random() * (containerRect.width - rect.width - 10),
+          y: Math.random() * (containerRect.height - rect.height - 10),
+          vx: (Math.random() - 0.5) * 2.5 || 1.5,
+          vy: (Math.random() - 0.5) * 2.5 || 1.5,
+          width: rect.width,
+          height: rect.height
+        });
       });
+
+      // Animation Loop
+      function updatePhysics() {
+        const currentRect = container.getBoundingClientRect();
+
+        balls.forEach(b => {
+          b.x += b.vx;
+          b.y += b.vy;
+
+          // Bounce off left / right bounds
+          if (b.x <= 0) {
+            b.x = 0;
+            b.vx *= -1;
+          } else if (b.x + b.width >= currentRect.width) {
+            b.x = currentRect.width - b.width;
+            b.vx *= -1;
+          }
+
+          // Bounce off top / bottom bounds
+          if (b.y <= 0) {
+            b.y = 0;
+            b.vy *= -1;
+          } else if (b.y + b.height >= currentRect.height) {
+            b.y = currentRect.height - b.height;
+            b.vy *= -1;
+          }
+
+          b.element.style.transform = `translate(${b.x}px, ${b.y}px)`;
+        });
+
+        activeAnimations[containerId] = requestAnimationFrame(updatePhysics);
+      }
+
+      updatePhysics();
     }
   </script>
 </body>
