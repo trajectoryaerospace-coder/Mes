@@ -171,8 +171,7 @@
     .memory-item {
       position: relative;
       background: #FFF;
-      padding: 12px 14px;
-      padding-right: 32px;
+      padding: 12px 16px;
       border-radius: 16px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
       border-left: 5px solid var(--accent-sunflower);
@@ -199,23 +198,7 @@
       font-size: 0.95rem;
       font-weight: 600;
       color: var(--text-main);
-    }
-
-    .delete-cross {
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      background: none;
-      border: none;
-      color: #BBB;
-      font-size: 1.2rem;
-      font-weight: 800;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .delete-cross:hover {
-      color: var(--danger-red);
+      line-height: 1.4;
     }
 
     .memory-divider {
@@ -597,7 +580,7 @@
       }
     });
 
-    // Render Memory Bank List with line separators and delete crosses
+    // Render Memory Bank List (Clean layout without delete crosses covering text)
     function renderMemoryBank() {
       memoryListEl.innerHTML = "";
       if (allMessagesGlobal.length === 0) {
@@ -612,7 +595,6 @@
         
         item.className = `memory-item ${senderClass}`;
         item.innerHTML = `
-          <button class="delete-cross" onclick="deleteMessage('${msg.id}')" title="Delete Memory">✕</button>
           <div class="memory-meta">${senderName}</div>
           <div class="memory-text">${msg.text}</div>
         `;
@@ -647,7 +629,7 @@
         const ball = document.createElement("div");
         ball.className = "bouncing-ball";
         
-        // Add tiny delete cross on floating ball
+        // Tiny delete cross on floating balls only
         ball.innerHTML = `
           <span class="ball-delete-cross" onclick="deleteMessage('${msg.id}')">✕</span>
           ${msg.text}
