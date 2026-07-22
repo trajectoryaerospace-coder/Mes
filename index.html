@@ -519,7 +519,7 @@
       memoryModal.style.display = "none";
     });
 
-    // Persistent Identity Logic & Dynamic Layout Swapping
+    // Persistent Identity Logic & Layout Configuration
     let currentUser = localStorage.getItem("chat_user_role");
 
     function setupUserRole(role) {
@@ -533,13 +533,13 @@
         const bottomTitle = document.getElementById("bottom-header-title");
 
         if (role === 'z') {
-          // Zanieke view: Zanieke (Yellow) on top, Ayushman (Pink) on bottom
+          // Zanieke view: Zanieke side is TOP (Yellow), Ayushman side is BOTTOM (Pink)
           topSide.style.backgroundColor = "var(--bg-yellow)";
           bottomSide.style.backgroundColor = "var(--bg-pink)";
           topTitle.innerText = "Zanieke 🌻";
           bottomTitle.innerText = "Ayushman 💖";
         } else {
-          // Ayushman view: Ayushman (Pink) on top, Zanieke (Yellow) on bottom
+          // Ayushman view: Ayushman side is TOP (Pink), Zanieke side is BOTTOM (Yellow)
           topSide.style.backgroundColor = "var(--bg-pink)";
           bottomSide.style.backgroundColor = "var(--bg-yellow)";
           topTitle.innerText = "Ayushman 💖";
@@ -616,14 +616,17 @@
         ...data[id]
       })).sort((a, b) => a.timestamp - b.timestamp);
 
-      // Determine absolute latest message overall for glowing effect
+      // Latest overall message glows
       const globalNewestMsg = allMessagesGlobal.length > 0 ? allMessagesGlobal[allMessagesGlobal.length - 1] : null;
 
       const zMessages = allMessagesGlobal.filter(m => m.sender === 'z');
       const aMessages = allMessagesGlobal.filter(m => m.sender === 'a');
 
-      // Map top/bottom arrays depending on who is logged in
+      // STRICT SIDE ASSIGNMENT:
+      // Zanieke messages ('z') ALWAYS go to Zanieke's container
+      // Ayushman messages ('a') ALWAYS go to Ayushman's container
       const isZaniekeView = (currentUser === 'z');
+
       const topMessages = isZaniekeView ? zMessages : aMessages;
       const bottomMessages = isZaniekeView ? aMessages : zMessages;
 
@@ -631,7 +634,7 @@
       document.getElementById("top-latest-text").innerText = topMessages.length > 0 ? topMessages[topMessages.length - 1].text : "...";
       document.getElementById("bottom-latest-text").innerText = bottomMessages.length > 0 ? bottomMessages[bottomMessages.length - 1].text : "...";
 
-      // Render Bouncing Bubbles across top & bottom sections
+      // Render Bouncing Bubbles on respective sides
       initBouncingBubbles(topMessages, "top-bubbles", globalNewestMsg);
       initBouncingBubbles(bottomMessages, "bottom-bubbles", globalNewestMsg);
 
@@ -669,7 +672,7 @@
       });
     }
 
-    // Bouncing Ball Physics Engine for Circular Transparent Bubbles
+    // Bouncing Ball Physics Engine
     const activeAnimations = {};
 
     function initBouncingBubbles(messageList, containerId, newestMsg) {
