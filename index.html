@@ -15,6 +15,7 @@
       --text-main: #2B2D42;
       --bubble-blue-border: #2563EB;
       --danger-red: #FF4D4D;
+      --glow-blue: #00D2FF;
     }
 
     * {
@@ -259,13 +260,11 @@
     }
 
     #top-side {
-      background-color: var(--bg-pink);
       border-bottom: 3px solid rgba(255, 255, 255, 0.4);
       padding-top: calc(10px + env(safe-area-inset-top));
     }
 
     #bottom-side {
-      background-color: var(--bg-yellow);
       padding-bottom: calc(10px + env(safe-area-inset-bottom));
     }
 
@@ -340,6 +339,24 @@
       word-break: break-word;
       white-space: normal;
       line-height: 1.2;
+      transition: border-color 0.3s ease;
+    }
+
+    /* GLOW EFFECT FOR LATEST MESSAGE BUBBLE */
+    .bouncing-ball.glowing {
+      border-color: var(--glow-blue);
+      background: rgba(255, 255, 255, 0.55);
+      animation: bubbleGlow 1.6s infinite alternate ease-in-out;
+      z-index: 5;
+    }
+
+    @keyframes bubbleGlow {
+      0% {
+        box-shadow: 0 0 12px var(--glow-blue), 0 0 25px rgba(0, 210, 255, 0.6);
+      }
+      100% {
+        box-shadow: 0 0 25px var(--glow-blue), 0 0 45px rgba(0, 210, 255, 0.95);
+      }
     }
 
     .ball-delete-cross {
@@ -352,8 +369,12 @@
       font-weight: 800;
     }
 
+    .bouncing-ball.glowing .ball-delete-cross {
+      color: var(--glow-blue);
+    }
+
     .ball-delete-cross:hover {
-      color: var(--danger-red);
+      color: var(--danger-red) !important;
     }
 
     /* EXACT CENTER INPUT BOX OVERLAY */
@@ -435,25 +456,8 @@
   </div>
 
   <div class="app-container">
-    <div class="side" id="top-side">
-      <div class="side-header-container" style="margin-bottom: 6px;">
-        <div class="side-header">Ayushman 💖</div>
-        <div class="latest-banner">
-          <span class="latest-label">Latest:</span> <span id="ayushman-latest-text">...</span>
-        </div>
-      </div>
-      <div class="bubble-container" id="ayushman-bubbles"></div>
-    </div>
-
-    <div class="side" id="bottom-side">
-      <div class="bubble-container" id="zanieke-bubbles"></div>
-      <div class="side-header-container" style="margin-top: 6px;">
-        <div class="side-header">Zanieke 🌻</div>
-        <div class="latest-banner">
-          <span class="latest-label">Latest:</span> <span id="zanieke-latest-text">...</span>
-        </div>
-      </div>
-    </div>
+    <div class="side" id="top-side"></div>
+    <div class="side" id="bottom-side"></div>
   </div>
 
   <div class="center-input-overlay" id="center-input-box">
@@ -502,13 +506,68 @@
       memoryModal.style.display = "none";
     });
 
-    // Persistent Identity Logic
+    // Persistent Identity & Dynamic Layout Logic
     let currentUser = localStorage.getItem("chat_user_role");
 
     function setupUserRole(role) {
       if (role === 'z' || role === 'a') {
         modal.style.display = "none";
         centerInputBox.style.display = "flex";
+
+        const topSide = document.getElementById("top-side");
+        const bottomSide = document.getElementById("bottom-side");
+
+        if (role === 'z') {
+          // ZANIEKE VIEW: Zanieke on TOP, Ayushman on BOTTOM
+          topSide.style.backgroundColor = "var(--bg-pink)";
+          bottomSide.style.backgroundColor = "var(--bg-yellow)";
+
+          topSide.innerHTML = `
+            <div class="side-header-container" style="margin-bottom: 6px;">
+              <div class="side-header">Zanieke 🌻</div>
+              <div class="latest-banner">
+                <span class="latest-label">Latest:</span> <span id="zanieke-latest-text">...</span>
+              </div>
+            </div>
+            <div class="bubble-container" id="zanieke-bubbles"></div>
+          `;
+
+          bottomSide.innerHTML = `
+            <div class="bubble-container" id="ayushman-bubbles"></div>
+            <div class="side-header-container" style="margin-top: 6px;">
+              <div class="side-header">Ayushman 💖</div>
+              <div class="latest-banner">
+                <span class="latest-label">Latest:</span> <span id="ayushman-latest-text">...</span>
+              </div>
+            </div>
+          `;
+        } else {
+          // AYUSHMAN VIEW: Ayushman on TOP, Zanieke on BOTTOM
+          topSide.style.backgroundColor = "var(--bg-yellow)";
+          bottomSide.style.backgroundColor = "var(--bg-pink)";
+
+          topSide.innerHTML = `
+            <div class="side-header-container" style="margin-bottom: 6px;">
+              <div class="side-header">Ayushman 💖</div>
+              <div class="latest-banner">
+                <span class="latest-label">Latest:</span> <span id="ayushman-latest-text">...</span>
+              </div>
+            </div>
+            <div class="bubble-container" id="ayushman-bubbles"></div>
+          `;
+
+          bottomSide.innerHTML = `
+            <div class="bubble-container" id="zanieke-bubbles"></div>
+            <div class="side-header-container" style="margin-top: 6px;">
+              <div class="side-header">Zanieke 🌻</div>
+              <div class="latest-banner">
+                <span class="latest-label">Latest:</span> <span id="zanieke-latest-text">...</span>
+              </div>
+            </div>
+          `;
+        }
+
+        updateUI(allMessagesGlobal);
       }
     }
 
@@ -561,17 +620,48 @@
       }
     };
 
+    // Global UI Update Helper
+    function updateUI(messages) {
+      if (!messages || messages.length === 0) {
+        const zLatest = document.getElementById("zanieke-latest-text");
+        const aLatest = document.getElementById("ayushman-latest-text");
+        if (zLatest) zLatest.innerText = "...";
+        if (aLatest) aLatest.innerText = "...";
+        initBouncingBubbles([], "ayushman-bubbles");
+        initBouncingBubbles([], "zanieke-bubbles");
+        renderMemoryBank();
+        return;
+      }
+
+      const zMessages = messages.filter(m => m.sender === 'z');
+      const aMessages = messages.filter(m => m.sender === 'a');
+
+      const zLatest = document.getElementById("zanieke-latest-text");
+      const aLatest = document.getElementById("ayushman-latest-text");
+
+      if (zLatest) {
+        zLatest.innerText = zMessages.length > 0 ? zMessages[zMessages.length - 1].text : "...";
+      }
+      if (aLatest) {
+        aLatest.innerText = aMessages.length > 0 ? aMessages[aMessages.length - 1].text : "...";
+      }
+
+      // Render Bouncing Bubbles across sections
+      initBouncingBubbles(zMessages, "ayushman-bubbles");
+      initBouncingBubbles(aMessages, "zanieke-bubbles");
+
+      if (memoryModal.style.display === "flex") {
+        renderMemoryBank();
+      }
+    }
+
     // Realtime Listener
     onValue(messagesRef, (snapshot) => {
       const data = snapshot.val();
       
       if (!data) {
         allMessagesGlobal = [];
-        document.getElementById("zanieke-latest-text").innerText = "...";
-        document.getElementById("ayushman-latest-text").innerText = "...";
-        initBouncingBubbles([], "ayushman-bubbles");
-        initBouncingBubbles([], "zanieke-bubbles");
-        renderMemoryBank();
+        updateUI([]);
         return;
       }
 
@@ -580,29 +670,7 @@
         ...data[id]
       })).sort((a, b) => a.timestamp - b.timestamp);
 
-      const zMessages = allMessagesGlobal.filter(m => m.sender === 'z');
-      const aMessages = allMessagesGlobal.filter(m => m.sender === 'a');
-
-      // Update Latest Banners
-      if (zMessages.length > 0) {
-        document.getElementById("zanieke-latest-text").innerText = zMessages[zMessages.length - 1].text;
-      } else {
-        document.getElementById("zanieke-latest-text").innerText = "...";
-      }
-
-      if (aMessages.length > 0) {
-        document.getElementById("ayushman-latest-text").innerText = aMessages[aMessages.length - 1].text;
-      } else {
-        document.getElementById("ayushman-latest-text").innerText = "...";
-      }
-
-      // Render Bouncing Bubbles across top & bottom sections
-      initBouncingBubbles(zMessages, "ayushman-bubbles");
-      initBouncingBubbles(aMessages, "zanieke-bubbles");
-
-      if (memoryModal.style.display === "flex") {
-        renderMemoryBank();
-      }
+      updateUI(allMessagesGlobal);
     });
 
     // Memory Bank List
@@ -634,11 +702,12 @@
       });
     }
 
-    // Bouncing Ball Physics Engine for Circular Transparent Bubbles
+    // Bouncing Ball Physics Engine with Glowing Latest Message Bubble
     const activeAnimations = {};
 
     function initBouncingBubbles(messageList, containerId) {
       const container = document.getElementById(containerId);
+      if (!container) return;
       container.innerHTML = "";
 
       if (activeAnimations[containerId]) {
@@ -650,9 +719,11 @@
       const balls = [];
       const containerRect = container.getBoundingClientRect();
 
-      messageList.forEach((msg) => {
+      messageList.forEach((msg, idx) => {
         const ball = document.createElement("div");
-        ball.className = "bouncing-ball";
+        const isLatest = idx === messageList.length - 1; // Mark the last message as latest
+        
+        ball.className = `bouncing-ball ${isLatest ? 'glowing' : ''}`;
         
         ball.innerHTML = `
           <span class="ball-delete-cross" onclick="deleteMessage('${msg.id}')">✕</span>
