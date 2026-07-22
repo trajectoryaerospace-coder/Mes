@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>Zanieke & Ayushman Comic Chat</title>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
   
@@ -20,14 +20,18 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--comic-black);
+      font-family: 'Comic Neue', cursive, sans-serif;
     }
 
     body {
-      font-family: 'Comic Neue', cursive, sans-serif;
-      height: 100vh;
-      width: 100vw;
-      overflow: hidden;
-      background-color: var(--comic-black);
       display: flex;
       flex-direction: column;
       position: relative;
@@ -50,22 +54,16 @@
     }
 
     @keyframes bounceFloat {
-      0% {
-        transform: translateY(0px) rotate(0deg) scale(1);
-      }
-      50% {
-        transform: translateY(-40px) rotate(15deg) scale(1.1);
-      }
-      100% {
-        transform: translateY(30px) rotate(-15deg) scale(0.9);
-      }
+      0% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(-40px) rotate(15deg) scale(1.1); }
+      100% { transform: translateY(30px) rotate(-15deg) scale(0.9); }
     }
 
     /* Modal Styling */
     #identity-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.9);
       z-index: 1000;
       display: flex;
       justify-content: center;
@@ -103,6 +101,7 @@
       outline: none;
       text-transform: lowercase;
       margin-bottom: 15px;
+      user-select: auto;
     }
 
     .modal-box button {
@@ -119,17 +118,12 @@
       border-radius: 8px;
     }
 
-    .modal-box button:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0px var(--comic-black);
-    }
-
     /* Layout Split */
     .app-container {
       display: flex;
-      flex: 1;
       width: 100%;
-      height: 100%;
+      height: 100vh;
+      height: -webkit-fill-available;
       position: relative;
       z-index: 2;
     }
@@ -141,12 +135,13 @@
       display: flex;
       flex-direction: column;
       padding: 10px;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
       overflow: hidden;
     }
 
     #left-side {
       background-color: rgba(255, 133, 161, 0.92);
-      border-right: 5px solid var(--comic-black);
+      border-right: 4px solid var(--comic-black);
     }
 
     #right-side {
@@ -156,7 +151,7 @@
     /* Header & Names */
     .side-header {
       font-family: 'Bangers', cursive;
-      font-size: 2rem;
+      font-size: 1.8rem;
       text-align: center;
       color: var(--comic-black);
       text-shadow: 2px 2px 0px #FFF;
@@ -171,11 +166,11 @@
       border-radius: 10px;
       padding: 6px 10px;
       font-weight: bold;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       margin-bottom: 10px;
       box-shadow: 3px 3px 0px var(--comic-black);
       z-index: 10;
-      min-height: 42px;
+      min-height: 40px;
       word-break: break-word;
     }
 
@@ -191,6 +186,7 @@
       position: relative;
       width: 100%;
       height: 100%;
+      overflow: hidden;
     }
 
     /* Floating Speech Bubbles */
@@ -198,76 +194,75 @@
       position: absolute;
       background: var(--bubble-bg);
       border: 3px solid var(--comic-black);
-      border-radius: 20px;
-      padding: 10px 14px;
-      font-size: 0.95rem;
+      border-radius: 18px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
       font-weight: bold;
       color: var(--comic-black);
-      box-shadow: 4px 4px 0px var(--comic-black);
+      box-shadow: 3px 3px 0px var(--comic-black);
       max-width: 85%;
       word-break: break-word;
-      animation: floatAnim 6s ease-in-out infinite alternate;
+      animation: floatAnim 5s ease-in-out infinite alternate;
+      z-index: 5;
     }
 
     @keyframes floatAnim {
-      0% { transform: translateY(0px) rotate(-2deg); }
-      100% { transform: translateY(-15px) rotate(2deg); }
+      0% { transform: translateY(0px) rotate(-3deg); }
+      100% { transform: translateY(-20px) rotate(3deg); }
     }
 
-    /* Input Controls */
+    /* Input Controls - Centered and iPhone Supported */
     .input-area {
-      margin-top: auto;
+      position: absolute;
+      bottom: calc(15px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
       display: flex;
       gap: 6px;
-      z-index: 20;
-      padding: 8px;
-      background: rgba(255, 255, 255, 0.4);
+      z-index: 100;
+      padding: 6px;
+      background: #FFF;
       border: 3px solid var(--comic-black);
       border-radius: 12px;
-      box-shadow: 3px 3px 0px var(--comic-black);
+      box-shadow: 4px 4px 0px var(--comic-black);
     }
 
     .input-area input {
       flex: 1;
-      padding: 10px;
-      border: 3px solid var(--comic-black);
+      padding: 8px;
+      border: 2px solid var(--comic-black);
       border-radius: 8px;
       font-family: 'Comic Neue', cursive;
-      font-size: 1rem;
+      font-size: 0.95rem;
       outline: none;
       background: #FFF;
-      box-shadow: 2px 2px 0px var(--comic-black);
       user-select: auto;
+      -webkit-user-select: auto;
     }
 
     .input-area button {
-      padding: 8px 14px;
+      padding: 8px 12px;
       font-family: 'Bangers', cursive;
-      font-size: 1.3rem;
+      font-size: 1.1rem;
       background: var(--accent-sunflower);
       color: white;
-      border: 3px solid var(--comic-black);
+      border: 2px solid var(--comic-black);
       border-radius: 8px;
-      box-shadow: 2px 2px 0px var(--comic-black);
       cursor: pointer;
-    }
-
-    .input-area button:active {
-      transform: translate(2px, 2px);
-      box-shadow: 0px 0px 0px var(--comic-black);
     }
   </style>
 </head>
 <body>
 
   <div class="bg-animation">
-    <div class="bg-item" style="top: 10%; left: 10%; animation-delay: 0s;">🌻</div>
-    <div class="bg-item" style="top: 25%; left: 75%; animation-delay: 1s;">💖</div>
-    <div class="bg-item" style="top: 50%; left: 20%; animation-delay: 2s;">💕</div>
-    <div class="bg-item" style="top: 65%; left: 80%; animation-delay: 0.5s;">🌻</div>
-    <div class="bg-item" style="top: 80%; left: 15%; animation-delay: 1.5s;">💖</div>
-    <div class="bg-item" style="top: 40%; left: 60%; animation-delay: 2.5s;">🌻</div>
-    <div class="bg-item" style="top: 85%; left: 70%; animation-delay: 3s;">💗</div>
+    <div class="bg-item" style="top: 10%; left: 10%;">🌻</div>
+    <div class="bg-item" style="top: 25%; left: 75%;">💖</div>
+    <div class="bg-item" style="top: 50%; left: 20%;">💕</div>
+    <div class="bg-item" style="top: 65%; left: 80%;">🌻</div>
+    <div class="bg-item" style="top: 80%; left: 15%;">💖</div>
+    <div class="bg-item" style="top: 40%; left: 60%;">🌻</div>
+    <div class="bg-item" style="top: 85%; left: 70%;">💗</div>
   </div>
 
   <div id="identity-modal">
@@ -282,26 +277,26 @@
   <div class="app-container">
     <div class="side" id="left-side">
       <div class="side-header">ZANIEKE 🌻</div>
-      <div class="latest-banner" id="zanieke-latest">
+      <div class="latest-banner">
         <span class="latest-label">NEWEST:</span> <span id="zanieke-latest-text">...</span>
       </div>
       <div class="bubble-container" id="zanieke-bubbles"></div>
       
       <div class="input-area" id="zanieke-input-container" style="display: none;">
-        <input type="text" id="zanieke-input" placeholder="Type a comic message..." />
+        <input type="text" id="zanieke-input" placeholder="Message..." />
         <button id="zanieke-send">SEND</button>
       </div>
     </div>
 
     <div class="side" id="right-side">
       <div class="side-header">AYUSHMAN 💖</div>
-      <div class="latest-banner" id="ayushman-latest">
+      <div class="latest-banner">
         <span class="latest-label">NEWEST:</span> <span id="ayushman-latest-text">...</span>
       </div>
       <div class="bubble-container" id="ayushman-bubbles"></div>
       
       <div class="input-area" id="ayushman-input-container" style="display: none;">
-        <input type="text" id="ayushman-input" placeholder="Type a comic message..." />
+        <input type="text" id="ayushman-input" placeholder="Message..." />
         <button id="ayushman-send">SEND</button>
       </div>
     </div>
@@ -322,14 +317,10 @@
       measurementId: "G-74PXXG8SJQ"
     };
 
-    // Initialize Firebase
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const messagesRef = ref(db, "comic_messages");
 
-    let currentUser = null;
-
-    // UI Elements
     const modal = document.getElementById("identity-modal");
     const userCodeInput = document.getElementById("user-code");
     const enterBtn = document.getElementById("btn-enter");
@@ -337,17 +328,29 @@
     const zaniekeInputContainer = document.getElementById("zanieke-input-container");
     const ayushmanInputContainer = document.getElementById("ayushman-input-container");
 
-    // Login Handler
-    function handleLogin() {
-      const val = userCodeInput.value.trim().toLowerCase();
-      if (val === 'z') {
-        currentUser = 'z';
+    // Check Local Storage for Saved User
+    let currentUser = localStorage.getItem("chat_user_role");
+
+    function setupUserRole(role) {
+      if (role === 'z') {
         zaniekeInputContainer.style.display = "flex";
         modal.style.display = "none";
-      } else if (val === 'a') {
-        currentUser = 'a';
+      } else if (role === 'a') {
         ayushmanInputContainer.style.display = "flex";
         modal.style.display = "none";
+      }
+    }
+
+    if (currentUser) {
+      setupUserRole(currentUser);
+    }
+
+    function handleLogin() {
+      const val = userCodeInput.value.trim().toLowerCase();
+      if (val === 'z' || val === 'a') {
+        localStorage.setItem("chat_user_role", val);
+        currentUser = val;
+        setupUserRole(currentUser);
       } else {
         alert("Enter 'z' for Zanieke or 'a' for Ayushman!");
       }
@@ -358,7 +361,7 @@
       if (e.key === "Enter") handleLogin();
     });
 
-    // Send Message Handler
+    // Send Message
     function sendMessage(sender, inputId) {
       const inputEl = document.getElementById(inputId);
       const text = inputEl.value.trim();
@@ -383,7 +386,7 @@
       if (e.key === "Enter") sendMessage('a', 'ayushman-input');
     });
 
-    // Realtime Database Listener
+    // Database Sync
     onValue(messagesRef, (snapshot) => {
       const data = snapshot.val();
       if (!data) return;
@@ -393,7 +396,6 @@
       const zMessages = allMessages.filter(m => m.sender === 'z');
       const aMessages = allMessages.filter(m => m.sender === 'a');
 
-      // Update Latest Banners
       if (zMessages.length > 0) {
         document.getElementById("zanieke-latest-text").innerText = zMessages[zMessages.length - 1].text;
       }
@@ -401,32 +403,29 @@
         document.getElementById("ayushman-latest-text").innerText = aMessages[aMessages.length - 1].text;
       }
 
-      // Render Bubbles (Zanieke's messages go to Ayushman's side and vice versa)
       renderFloatingBubbles(zMessages, "ayushman-bubbles");
       renderFloatingBubbles(aMessages, "zanieke-bubbles");
     });
 
-    // Floating Bubbles Logic
+    // Unlimited Floating Bubbles Rendering
     function renderFloatingBubbles(messageList, containerId) {
       const container = document.getElementById(containerId);
       container.innerHTML = "";
 
       if (messageList.length === 0) return;
 
-      const maxBubbles = 5;
-      const visibleList = messageList.slice(-maxBubbles);
-
-      visibleList.forEach((msg, index) => {
+      messageList.forEach((msg, index) => {
         const bubble = document.createElement("div");
         bubble.className = "bubble";
         bubble.innerText = msg.text;
 
-        const topPos = Math.floor(Math.random() * 55) + 10;
-        const leftPos = Math.floor(Math.random() * 35) + 5;
+        // Spread out randomly over vertical/horizontal space
+        const topPos = (index * 12) % 70 + (Math.random() * 5);
+        const leftPos = Math.floor(Math.random() * 30) + 5;
+        
         bubble.style.top = `${topPos}%`;
         bubble.style.left = `${leftPos}%`;
-        
-        bubble.style.animationDelay = `${index * 0.4}s`;
+        bubble.style.animationDelay = `${(index % 5) * 0.5}s`;
 
         container.appendChild(bubble);
       });
