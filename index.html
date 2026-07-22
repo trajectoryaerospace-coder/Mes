@@ -13,6 +13,7 @@
       --accent-sunflower: #FFAA00;
       --glass-white: rgba(255, 255, 255, 0.88);
       --text-main: #2B2D42;
+      --bubble-blue-border: #2563EB;
       --danger-red: #FF4D4D;
     }
 
@@ -126,7 +127,7 @@
       transform: scale(0.98);
     }
 
-    /* Memory Bank Drawer / Modal Specifics */
+    /* Memory Bank Specifics */
     .memory-box {
       max-width: 420px;
       max-height: 75vh;
@@ -211,13 +212,12 @@
     .memory-bank-btn {
       position: fixed;
       top: calc(12px + env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
+      right: 16px;
       z-index: 100;
       background: var(--glass-white);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(255,255,255,0.6);
-      padding: 8px 18px;
+      padding: 8px 16px;
       border-radius: 20px;
       font-family: inherit;
       font-size: 0.85rem;
@@ -230,9 +230,10 @@
       gap: 6px;
     }
 
-    /* Main Split Container */
+    /* MAIN APP CONTAINER: SPLIT TOP TO BOTTOM */
     .app-container {
       display: flex;
+      flex-direction: column; /* Stacked split */
       width: 100%;
       height: 100vh;
       height: -webkit-fill-available;
@@ -242,57 +243,64 @@
 
     .side {
       flex: 1;
-      height: 100%;
+      width: 100%;
       position: relative;
       display: flex;
       flex-direction: column;
-      padding: 16px;
-      padding-top: 60px;
+      padding: 12px 16px;
       overflow: hidden;
     }
 
-    #left-side {
+    #top-side {
       background-color: var(--bg-pink);
-      border-right: 2px solid rgba(255, 255, 255, 0.4);
+      border-bottom: 3px solid rgba(255, 255, 255, 0.4);
+      padding-top: calc(10px + env(safe-area-inset-top));
     }
 
-    #right-side {
+    #bottom-side {
       background-color: var(--bg-yellow);
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
     }
 
-    /* Headers */
+    /* Header Controls */
+    .side-header-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 10;
+      margin-bottom: 6px;
+    }
+
     .side-header {
       font-weight: 800;
-      font-size: 1.6rem;
-      text-align: center;
-      margin-bottom: 8px;
-      z-index: 10;
+      font-size: 1.3rem;
       letter-spacing: -0.5px;
+      white-space: nowrap;
     }
 
-    /* Latest Sent Message Banner */
+    /* Latest Message Banner */
     .latest-banner {
+      flex: 1;
       background: var(--glass-white);
       backdrop-filter: blur(10px);
-      border-radius: 16px;
-      padding: 10px 14px;
+      border-radius: 12px;
+      padding: 6px 12px;
       font-weight: 700;
-      font-size: 0.85rem;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
-      z-index: 10;
-      min-height: 48px;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
       word-break: break-word;
       display: flex;
       align-items: center;
       gap: 6px;
+      min-height: 36px;
     }
 
     .latest-label {
       color: var(--accent-sunflower);
       font-weight: 800;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
     /* Bouncing Ball Canvas Area */
@@ -304,28 +312,35 @@
       overflow: hidden;
     }
 
-    /* Bouncing Speech Bubbles */
+    /* CIRCULAR, TRANSPARENT, BLUE-BORDERED BOUNCING BUBBLES */
     .bouncing-ball {
       position: absolute;
-      background: #FFFFFF;
-      border-radius: 20px;
-      padding: 8px 14px;
-      padding-top: 20px;
-      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.35); /* Transparent glass */
+      backdrop-filter: blur(8px);
+      border: 3px solid var(--bubble-blue-border); /* Blue Border */
+      border-radius: 50%; /* Circle shape */
+      width: 95px;
+      height: 95px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--text-main);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-      max-width: 80%;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
       word-break: break-word;
       white-space: normal;
+      line-height: 1.2;
     }
 
     .ball-delete-cross {
       position: absolute;
-      top: 2px;
-      right: 8px;
-      font-size: 1rem;
-      color: #AAA;
+      top: 4px;
+      font-size: 0.85rem;
+      color: var(--bubble-blue-border);
       cursor: pointer;
       pointer-events: auto;
       font-weight: 800;
@@ -349,8 +364,8 @@
       backdrop-filter: blur(12px);
       padding: 8px;
       border-radius: 20px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.8);
       gap: 8px;
     }
 
@@ -409,26 +424,29 @@
         <h2>Memory Bank 🌻</h2>
         <button class="close-btn" id="close-memory-btn">✕</button>
       </div>
-      <div class="memory-list" id="memory-list">
-        </div>
+      <div class="memory-list" id="memory-list"></div>
     </div>
   </div>
 
   <div class="app-container">
-    <div class="side" id="left-side">
-      <div class="side-header">Zanieke 🌻</div>
-      <div class="latest-banner">
-        <span class="latest-label">Latest:</span> <span id="zanieke-latest-text">...</span>
-      </div>
-      <div class="bubble-container" id="zanieke-bubbles"></div>
-    </div>
-
-    <div class="side" id="right-side">
-      <div class="side-header">Ayushman 💖</div>
-      <div class="latest-banner">
-        <span class="latest-label">Latest:</span> <span id="ayushman-latest-text">...</span>
+    <div class="side" id="top-side">
+      <div class="side-header-container">
+        <div class="side-header">Ayushman 💖</div>
+        <div class="latest-banner">
+          <span class="latest-label">Latest:</span> <span id="ayushman-latest-text">...</span>
+        </div>
       </div>
       <div class="bubble-container" id="ayushman-bubbles"></div>
+    </div>
+
+    <div class="side" id="bottom-side">
+      <div class="side-header-container">
+        <div class="side-header">Zanieke 🌻</div>
+        <div class="latest-banner">
+          <span class="latest-label">Latest:</span> <span id="zanieke-latest-text">...</span>
+        </div>
+      </div>
+      <div class="bubble-container" id="zanieke-bubbles"></div>
     </div>
   </div>
 
@@ -478,7 +496,7 @@
       memoryModal.style.display = "none";
     });
 
-    // Persistent User Identity Logic
+    // Persistent Identity Logic
     let currentUser = localStorage.getItem("chat_user_role");
 
     function setupUserRole(role) {
@@ -528,7 +546,7 @@
       if (e.key === "Enter") sendMessage();
     });
 
-    // Delete message from Realtime Database
+    // Delete message
     window.deleteMessage = function(id) {
       const singleMsgRef = ref(db, `comic_messages/${id}`);
       remove(singleMsgRef);
@@ -548,7 +566,6 @@
         return;
       }
 
-      // Format data into array with message IDs
       allMessagesGlobal = Object.keys(data).map(id => ({
         id: id,
         ...data[id]
@@ -570,17 +587,16 @@
         document.getElementById("ayushman-latest-text").innerText = "...";
       }
 
-      // Render Bouncing Bubbles across side containers
+      // Render Bouncing Bubbles across top & bottom sections
       initBouncingBubbles(zMessages, "ayushman-bubbles");
       initBouncingBubbles(aMessages, "zanieke-bubbles");
 
-      // Update Memory Bank if open
       if (memoryModal.style.display === "flex") {
         renderMemoryBank();
       }
     });
 
-    // Render Memory Bank List (Clean layout without delete crosses covering text)
+    // Memory Bank List
     function renderMemoryBank() {
       memoryListEl.innerHTML = "";
       if (allMessagesGlobal.length === 0) {
@@ -609,7 +625,7 @@
       });
     }
 
-    // Bouncing Ball Physics Engine
+    // Bouncing Ball Physics Engine for Circular Transparent Bubbles
     const activeAnimations = {};
 
     function initBouncingBubbles(messageList, containerId) {
@@ -629,10 +645,9 @@
         const ball = document.createElement("div");
         ball.className = "bouncing-ball";
         
-        // Tiny delete cross on floating balls only
         ball.innerHTML = `
           <span class="ball-delete-cross" onclick="deleteMessage('${msg.id}')">✕</span>
-          ${msg.text}
+          <span style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">${msg.text}</span>
         `;
 
         container.appendChild(ball);
@@ -643,14 +658,13 @@
           element: ball,
           x: Math.random() * Math.max(10, containerRect.width - rect.width - 10),
           y: Math.random() * Math.max(10, containerRect.height - rect.height - 10),
-          vx: (Math.random() - 0.5) * 2.5 || 1.5,
-          vy: (Math.random() - 0.5) * 2.5 || 1.5,
+          vx: (Math.random() - 0.5) * 2.2 || 1.2,
+          vy: (Math.random() - 0.5) * 2.2 || 1.2,
           width: rect.width,
           height: rect.height
         });
       });
 
-      // Animation Loop
       function updatePhysics() {
         const currentRect = container.getBoundingClientRect();
 
