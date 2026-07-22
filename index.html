@@ -11,8 +11,9 @@
       --bg-pink: #FF85A1;
       --bg-yellow: #FFD166;
       --accent-sunflower: #FFAA00;
-      --glass-white: rgba(255, 255, 255, 0.85);
+      --glass-white: rgba(255, 255, 255, 0.88);
       --text-main: #2B2D42;
+      --danger-red: #FF4D4D;
     }
 
     * {
@@ -30,6 +31,12 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #111;
       color: var(--text-main);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      position: relative;
     }
 
     /* Floating Background Layer */
@@ -54,11 +61,11 @@
       100% { transform: translateY(30px) rotate(-15deg); }
     }
 
-    /* Modal Styling */
-    #identity-modal {
+    /* Modals (Login & Memory Bank) */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(8px);
       z-index: 1000;
       display: flex;
@@ -69,19 +76,20 @@
 
     .modal-box {
       background: var(--glass-white);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-      padding: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      padding: 25px;
       text-align: center;
-      max-width: 320px;
+      max-width: 360px;
       width: 100%;
       border-radius: 24px;
+      position: relative;
     }
 
     .modal-box h2 {
       font-weight: 800;
       font-size: 1.8rem;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .modal-box input {
@@ -118,6 +126,127 @@
       transform: scale(0.98);
     }
 
+    /* Memory Bank Drawer / Modal Specifics */
+    .memory-box {
+      max-width: 420px;
+      max-height: 75vh;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 20px;
+    }
+
+    .memory-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(0,0,0,0.08);
+    }
+
+    .close-btn {
+      background: #E0E0E0;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .memory-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .memory-item {
+      position: relative;
+      background: #FFF;
+      padding: 12px 14px;
+      padding-right: 32px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      border-left: 5px solid var(--accent-sunflower);
+      word-break: break-word;
+    }
+
+    .memory-item.zanieke {
+      border-left-color: var(--bg-pink);
+    }
+
+    .memory-item.ayushman {
+      border-left-color: var(--accent-sunflower);
+    }
+
+    .memory-meta {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #888;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .memory-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .delete-cross {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: none;
+      border: none;
+      color: #BBB;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .delete-cross:hover {
+      color: var(--danger-red);
+    }
+
+    .memory-divider {
+      height: 1px;
+      background: rgba(0, 0, 0, 0.08);
+      margin: 4px 0;
+    }
+
+    /* Top Floating Action Button: See Memories */
+    .memory-bank-btn {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: var(--glass-white);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.6);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     /* Main Split Container */
     .app-container {
       display: flex;
@@ -135,6 +264,7 @@
       display: flex;
       flex-direction: column;
       padding: 16px;
+      padding-top: 60px;
       overflow: hidden;
     }
 
@@ -195,19 +325,34 @@
     .bouncing-ball {
       position: absolute;
       background: #FFFFFF;
-      border-radius: 30px;
-      padding: 10px 16px;
+      border-radius: 20px;
+      padding: 8px 14px;
+      padding-top: 20px;
       font-size: 0.9rem;
       font-weight: 700;
       color: var(--text-main);
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
       max-width: 80%;
       word-break: break-word;
-      pointer-events: none;
-      white-space: nowrap;
+      white-space: normal;
     }
 
-    /* Exact Center Floating Input Box */
+    .ball-delete-cross {
+      position: absolute;
+      top: 2px;
+      right: 8px;
+      font-size: 1rem;
+      color: #AAA;
+      cursor: pointer;
+      pointer-events: auto;
+      font-weight: 800;
+    }
+
+    .ball-delete-cross:hover {
+      color: var(--danger-red);
+    }
+
+    /* EXACT CENTER INPUT BOX OVERLAY */
     .center-input-overlay {
       position: fixed;
       top: 50%;
@@ -256,6 +401,8 @@
 </head>
 <body>
 
+  <button class="memory-bank-btn" id="open-memory-btn">📖 Memory Bank 🌻</button>
+
   <div class="bg-animation">
     <div class="bg-item" style="top: 10%; left: 10%;">🌻</div>
     <div class="bg-item" style="top: 25%; left: 75%;">💖</div>
@@ -264,12 +411,23 @@
     <div class="bg-item" style="top: 85%; left: 30%;">💖</div>
   </div>
 
-  <div id="identity-modal">
+  <div class="modal-overlay" id="identity-modal">
     <div class="modal-box">
       <h2>Who are you?</h2>
       <p style="color: #666; font-size: 0.9rem;">Type 'z' for Zanieke or 'a' for Ayushman</p>
       <input type="text" id="user-code" maxlength="1" placeholder="?" autofocus />
       <button id="btn-enter">Enter</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="memory-modal" style="display: none;">
+    <div class="modal-box memory-box">
+      <div class="memory-header">
+        <h2>Memory Bank 🌻</h2>
+        <button class="close-btn" id="close-memory-btn">✕</button>
+      </div>
+      <div class="memory-list" id="memory-list">
+        </div>
     </div>
   </div>
 
@@ -298,7 +456,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+    import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyApxQJFS8Ph-rl6NcTDU3_FiyQ5He_UM6Y",
@@ -319,6 +477,23 @@
     const userCodeInput = document.getElementById("user-code");
     const enterBtn = document.getElementById("btn-enter");
     const centerInputBox = document.getElementById("center-input-box");
+
+    const memoryModal = document.getElementById("memory-modal");
+    const openMemoryBtn = document.getElementById("open-memory-btn");
+    const closeMemoryBtn = document.getElementById("close-memory-btn");
+    const memoryListEl = document.getElementById("memory-list");
+
+    let allMessagesGlobal = [];
+
+    // Memory Bank Modal Controls
+    openMemoryBtn.addEventListener("click", () => {
+      memoryModal.style.display = "flex";
+      renderMemoryBank();
+    });
+
+    closeMemoryBtn.addEventListener("click", () => {
+      memoryModal.style.display = "none";
+    });
 
     // Persistent User Identity Logic
     let currentUser = localStorage.getItem("chat_user_role");
@@ -370,28 +545,87 @@
       if (e.key === "Enter") sendMessage();
     });
 
+    // Delete message from Realtime Database
+    window.deleteMessage = function(id) {
+      const singleMsgRef = ref(db, `comic_messages/${id}`);
+      remove(singleMsgRef);
+    };
+
     // Realtime Listener
     onValue(messagesRef, (snapshot) => {
       const data = snapshot.val();
-      if (!data) return;
-
-      const allMessages = Object.values(data).sort((a, b) => a.timestamp - b.timestamp);
       
-      const zMessages = allMessages.filter(m => m.sender === 'z');
-      const aMessages = allMessages.filter(m => m.sender === 'a');
+      if (!data) {
+        allMessagesGlobal = [];
+        document.getElementById("zanieke-latest-text").innerText = "...";
+        document.getElementById("ayushman-latest-text").innerText = "...";
+        initBouncingBubbles([], "ayushman-bubbles");
+        initBouncingBubbles([], "zanieke-bubbles");
+        renderMemoryBank();
+        return;
+      }
 
-      // Update Latest Banners (Newest sentence shows on who wrote it)
+      // Format data into array with message IDs
+      allMessagesGlobal = Object.keys(data).map(id => ({
+        id: id,
+        ...data[id]
+      })).sort((a, b) => a.timestamp - b.timestamp);
+
+      const zMessages = allMessagesGlobal.filter(m => m.sender === 'z');
+      const aMessages = allMessagesGlobal.filter(m => m.sender === 'a');
+
+      // Update Latest Banners
       if (zMessages.length > 0) {
         document.getElementById("zanieke-latest-text").innerText = zMessages[zMessages.length - 1].text;
+      } else {
+        document.getElementById("zanieke-latest-text").innerText = "...";
       }
+
       if (aMessages.length > 0) {
         document.getElementById("ayushman-latest-text").innerText = aMessages[aMessages.length - 1].text;
+      } else {
+        document.getElementById("ayushman-latest-text").innerText = "...";
       }
 
       // Render Bouncing Bubbles across side containers
       initBouncingBubbles(zMessages, "ayushman-bubbles");
       initBouncingBubbles(aMessages, "zanieke-bubbles");
+
+      // Update Memory Bank if open
+      if (memoryModal.style.display === "flex") {
+        renderMemoryBank();
+      }
     });
+
+    // Render Memory Bank List with line separators and delete crosses
+    function renderMemoryBank() {
+      memoryListEl.innerHTML = "";
+      if (allMessagesGlobal.length === 0) {
+        memoryListEl.innerHTML = `<div style="text-align:center; color:#888; margin-top:20px;">No memories recorded yet! 🌻</div>`;
+        return;
+      }
+
+      allMessagesGlobal.forEach((msg, idx) => {
+        const item = document.createElement("div");
+        const senderName = msg.sender === 'z' ? 'Zanieke' : 'Ayushman';
+        const senderClass = msg.sender === 'z' ? 'zanieke' : 'ayushman';
+        
+        item.className = `memory-item ${senderClass}`;
+        item.innerHTML = `
+          <button class="delete-cross" onclick="deleteMessage('${msg.id}')" title="Delete Memory">✕</button>
+          <div class="memory-meta">${senderName}</div>
+          <div class="memory-text">${msg.text}</div>
+        `;
+
+        memoryListEl.appendChild(item);
+
+        if (idx < allMessagesGlobal.length - 1) {
+          const hr = document.createElement("div");
+          hr.className = "memory-divider";
+          memoryListEl.appendChild(hr);
+        }
+      });
+    }
 
     // Bouncing Ball Physics Engine
     const activeAnimations = {};
@@ -412,16 +646,21 @@
       messageList.forEach((msg) => {
         const ball = document.createElement("div");
         ball.className = "bouncing-ball";
-        ball.innerText = msg.text;
+        
+        // Add tiny delete cross on floating ball
+        ball.innerHTML = `
+          <span class="ball-delete-cross" onclick="deleteMessage('${msg.id}')">✕</span>
+          ${msg.text}
+        `;
+
         container.appendChild(ball);
 
         const rect = ball.getBoundingClientRect();
         
-        // Random velocities & starting coordinates
         balls.push({
           element: ball,
-          x: Math.random() * (containerRect.width - rect.width - 10),
-          y: Math.random() * (containerRect.height - rect.height - 10),
+          x: Math.random() * Math.max(10, containerRect.width - rect.width - 10),
+          y: Math.random() * Math.max(10, containerRect.height - rect.height - 10),
           vx: (Math.random() - 0.5) * 2.5 || 1.5,
           vy: (Math.random() - 0.5) * 2.5 || 1.5,
           width: rect.width,
@@ -437,21 +676,19 @@
           b.x += b.vx;
           b.y += b.vy;
 
-          // Bounce off left / right bounds
           if (b.x <= 0) {
             b.x = 0;
             b.vx *= -1;
           } else if (b.x + b.width >= currentRect.width) {
-            b.x = currentRect.width - b.width;
+            b.x = Math.max(0, currentRect.width - b.width);
             b.vx *= -1;
           }
 
-          // Bounce off top / bottom bounds
           if (b.y <= 0) {
             b.y = 0;
             b.vy *= -1;
           } else if (b.y + b.height >= currentRect.height) {
-            b.y = currentRect.height - b.height;
+            b.y = Math.max(0, currentRect.height - b.height);
             b.vy *= -1;
           }
 
