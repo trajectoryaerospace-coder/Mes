@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Zanieke & Ayushman Comic Chat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-pink: #FF85A1;
+      --bg-yellow: #FFD166;
+      --accent-sunflower: #FFAA00;
+      --comic-black: #1A1A1A;
+      --bubble-bg: #FFF3B0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Comic Neue', cursive, sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background-color: var(--comic-black);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Modal Styling */
+    #identity-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: var(--bg-yellow);
+      border: 5px solid var(--comic-black);
+      box-shadow: 8px 8px 0px var(--comic-black);
+      padding: 25px;
+      text-align: center;
+      max-width: 320px;
+      width: 100%;
+      border-radius: 15px;
+    }
+
+    .modal-box h2 {
+      font-family: 'Bangers', cursive;
+      font-size: 2rem;
+      letter-spacing: 1px;
+      margin-bottom: 15px;
+      color: var(--comic-black);
+    }
+
+    .modal-box input {
+      width: 80px;
+      text-align: center;
+      font-size: 2rem;
+      font-family: 'Bangers', cursive;
+      padding: 5px;
+      border: 4px solid var(--comic-black);
+      border-radius: 10px;
+      outline: none;
+      text-transform: lowercase;
+      margin-bottom: 15px;
+    }
+
+    .modal-box button {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      font-family: 'Bangers', cursive;
+      font-size: 1.4rem;
+      background: var(--bg-pink);
+      color: white;
+      border: 3px solid var(--comic-black);
+      box-shadow: 4px 4px 0px var(--comic-black);
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .modal-box button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--comic-black);
+    }
+
+    /* Layout Split */
+    .app-container {
+      display: flex;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .side {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    #left-side {
+      background-color: var(--bg-pink);
+      border-right: 5px solid var(--comic-black);
+    }
+
+    #right-side {
+      background-color: var(--bg-yellow);
+    }
+
+    /* Header & Names */
+    .side-header {
+      font-family: 'Bangers', cursive;
+      font-size: 2rem;
+      text-align: center;
+      color: var(--comic-black);
+      text-shadow: 2px 2px 0px #FFF;
+      margin-bottom: 5px;
+      z-index: 10;
+    }
+
+    .sunflower-icon {
+      display: inline-block;
+      margin-left: 5px;
+    }
+
+    /* Latest Sent Message Banner */
+    .latest-banner {
+      background: #FFF;
+      border: 3px solid var(--comic-black);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      box-shadow: 3px 3px 0px var(--comic-black);
+      z-index: 10;
+      min-height: 38px;
+      word-break: break-word;
+    }
+
+    .latest-label {
+      font-family: 'Bangers', cursive;
+      color: var(--accent-sunflower);
+      margin-right: 5px;
+    }
+
+    /* Floating Canvas Area */
+    .bubble-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Speech Bubbles */
+    .bubble {
+      position: absolute;
+      background: var(--bubble-bg);
+      border: 3px solid var(--comic-black);
+      border-radius: 20px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--comic-black);
+      box-shadow: 4px 4px 0px var(--comic-black);
+      max-width: 80%;
+      word-break: break-word;
+      animation: floatAnim 6s ease-in-out infinite alternate;
+      transition: transform 0.2s ease, opacity 0.5s ease;
+    }
+
+    .bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 20px;
+      border-width: 10px 10px 0 0;
+      border-style: solid;
+      border-color: var(--bubble-bg) transparent;
+      display: block;
+      width: 0;
+    }
+
+    @keyframes floatAnim {
+      0% { transform: translateY(0px) rotate(-2deg); }
+      100% { transform: translateY(-15px) rotate(2deg); }
+    }
+
+    /* Input Controls */
+    .input-area {
+      margin-top: auto;
+      display: flex;
+      gap: 5px;
+      z-index: 10;
+      padding-top: 10px;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 3px solid var(--comic-black);
+      border-radius: 8px;
+      font-family: 'Comic Neue', cursive;
+      font-size: 1rem;
+      outline: none;
+      box-shadow: 3px 3px 0px var(--comic-black);
+    }
+
+    .input-area button {
+      padding: 8px 15px;
+      font-family: 'Bangers', cursive;
+      font-size: 1.2rem;
+      background: var(--accent-sunflower);
+      color: white;
+      border: 3px solid var(--comic-black);
+      border-radius: 8px;
+      box-shadow: 3px 3px 0px var(--comic-black);
+      cursor: pointer;
+    }
+
+    .input-area button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--comic-black);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="identity-modal">
+    <div class="modal-box">
+      <h2>WHO ARE YOU?</h2>
+      <p style="margin-bottom: 10px;">Enter <b>'z'</b> for Zanieke or <b>'a'</b> for Ayushman</p>
+      <input type="text" id="user-code" maxlength="1" placeholder="?" />
+      <button id="btn-enter">ENTER APP</button>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <div class="side" id="left-side">
+      <div class="side-header">ZANIEKE <span class="sunflower-icon">🌻</span></div>
+      <div class="latest-banner" id="zanieke-latest">
+        <span class="latest-label">NEWEST:</span> <span id="zanieke-latest-text">...</span>
+      </div>
+      <div class="bubble-container" id="zanieke-bubbles"></div>
+      <div class="input-area" id="zanieke-input-container" style="display: none;">
+        <input type="text" id="zanieke-input" placeholder="Type a comic message..." />
+        <button id="zanieke-send">SEND</button>
+      </div>
+    </div>
+
+    <div class="side" id="right-side">
+      <div class="side-header">AYUSHMAN <span class="sunflower-icon">🌻</span></div>
+      <div class="latest-banner" id="ayushman-latest">
+        <span class="latest-label">NEWEST:</span> <span id="ayushman-latest-text">...</span>
+      </div>
+      <div class="bubble-container" id="ayushman-bubbles"></div>
+      <div class="input-area" id="ayushman-input-container" style="display: none;">
+        <input type="text" id="ayushman-input" placeholder="Type a comic message..." />
+        <button id="ayushman-send">SEND</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyApxQJFS8Ph-rl6NcTDU3_FiyQ5He_UM6Y",
+      authDomain: "the-blob-articles.firebaseapp.com",
+      databaseURL: "https://the-blob-articles-default-rtdb.firebaseio.com",
+      projectId: "the-blob-articles",
+      storageBucket: "the-blob-articles.firebasestorage.app",
+      messagingSenderId: "546322985129",
+      appId: "1:546322985129:web:024d16db8a2904e893b9b8",
+      measurementId: "G-74PXXG8SJQ"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const messagesRef = ref(db, "comic_messages");
+
+    let currentUser = null; // 'z' or 'a'
+
+    // UI Elements
+    const modal = document.getElementById("identity-modal");
+    const userCodeInput = document.getElementById("user-code");
+    const enterBtn = document.getElementById("btn-enter");
+
+    const zaniekeInputContainer = document.getElementById("zanieke-input-container");
+    const ayushmanInputContainer = document.getElementById("ayushman-input-container");
+
+    // Login Handler
+    enterBtn.addEventListener("click", () => {
+      const val = userCodeInput.value.trim().toLowerCase();
+      if (val === 'z') {
+        currentUser = 'z';
+        zaniekeInputContainer.style.display = "flex";
+        modal.style.display = "none";
+      } else if (val === 'a') {
+        currentUser = 'a';
+        ayushmanInputContainer.style.display = "flex";
+        modal.style.display = "none";
+      } else {
+        alert("Please enter 'z' for Zanieke or 'a' for Ayushman!");
+      }
+    });
+
+    // Send Message Handler
+    function sendMessage(sender, text) {
+      if (!text.trim()) return;
+      push(messagesRef, {
+        sender: sender, // 'z' or 'a'
+        text: text,
+        timestamp: Date.now()
+      });
+    }
+
+    document.getElementById("zanieke-send").addEventListener("click", () => {
+      const input = document.getElementById("zanieke-input");
+      sendMessage('z', input.value);
+      input.value = '';
+    });
+
+    document.getElementById("ayushman-send").addEventListener("click", () => {
+      const input = document.getElementById("ayushman-input");
+      sendMessage('a', input.value);
+      input.value = '';
+    });
+
+    // Realtime Database Listener
+    onValue(messagesRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
+
+      const allMessages = Object.values(data).sort((a, b) => a.timestamp - b.timestamp);
+      
+      const zMessages = allMessages.filter(m => m.sender === 'z');
+      const aMessages = allMessages.filter(m => m.sender === 'a');
+
+      // Update Latest Banners
+      if (zMessages.length > 0) {
+        document.getElementById("zanieke-latest-text").innerText = zMessages[zMessages.length - 1].text;
+      }
+      if (aMessages.length > 0) {
+        document.getElementById("ayushman-latest-text").innerText = aMessages[aMessages.length - 1].text;
+      }
+
+      // Render Bubbles (Zanieke's messages go to Ayushman's side and vice versa)
+      renderFloatingBubbles(zMessages, "ayushman-bubbles");
+      renderFloatingBubbles(aMessages, "zanieke-bubbles");
+    });
+
+    // Queue & Looping display logic for floating bubbles
+    function renderFloatingBubbles(messageList, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      if (messageList.length === 0) return;
+
+      // Keep maximum active floating bubbles visible at once (cycle pool)
+      const maxBubbles = 5;
+      const visibleList = messageList.slice(-maxBubbles);
+
+      visibleList.forEach((msg, index) => {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.innerText = msg.text;
+
+        // Position pseudo-randomly across container
+        const topPos = Math.floor(Math.random() * 60) + 10;
+        const leftPos = Math.floor(Math.random() * 40) + 5;
+        bubble.style.top = `${topPos}%`;
+        bubble.style.left = `${leftPos}%`;
+        
+        // Stagger animation delays for natural floating
+        bubble.style.animationDelay = `${index * 0.4}s`;
+
+        container.appendChild(bubble);
+      });
+    }
+  </script>
+</body>
+</html>
