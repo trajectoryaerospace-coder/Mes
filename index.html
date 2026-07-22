@@ -254,18 +254,47 @@
       width: 100%;
       position: relative;
       display: flex;
-      flex-direction: column;
       padding: 12px 16px;
       overflow: hidden;
     }
 
-    #top-side {
+    .side.z-bg {
+      background-color: var(--bg-pink);
+    }
+
+    .side.a-bg {
+      background-color: var(--bg-yellow);
+    }
+
+    /* Top Section Styling */
+    .side.is-top {
+      flex-direction: column;
       border-bottom: 3px solid rgba(255, 255, 255, 0.4);
       padding-top: calc(10px + env(safe-area-inset-top));
     }
 
-    #bottom-side {
+    .side.is-top .side-header-container {
+      order: 1;
+      margin-bottom: 6px;
+    }
+
+    .side.is-top .bubble-container {
+      order: 2;
+    }
+
+    /* Bottom Section Styling */
+    .side.is-bottom {
+      flex-direction: column;
       padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .side.is-bottom .bubble-container {
+      order: 1;
+    }
+
+    .side.is-bottom .side-header-container {
+      order: 2;
+      margin-top: 6px;
     }
 
     /* Header Containers */
@@ -455,9 +484,26 @@
     </div>
   </div>
 
-  <div class="app-container">
-    <div class="side" id="top-side"></div>
-    <div class="side" id="bottom-side"></div>
+  <div class="app-container" id="app-container">
+    <div class="side z-bg is-top" id="z-side">
+      <div class="side-header-container">
+        <div class="side-header">Zanieke 🌻</div>
+        <div class="latest-banner">
+          <span class="latest-label">Latest:</span> <span id="zanieke-latest-text">...</span>
+        </div>
+      </div>
+      <div class="bubble-container" id="zanieke-bubbles"></div>
+    </div>
+
+    <div class="side a-bg is-bottom" id="a-side">
+      <div class="side-header-container">
+        <div class="side-header">Ayushman 💖</div>
+        <div class="latest-banner">
+          <span class="latest-label">Latest:</span> <span id="ayushman-latest-text">...</span>
+        </div>
+      </div>
+      <div class="bubble-container" id="ayushman-bubbles"></div>
+    </div>
   </div>
 
   <div class="center-input-overlay" id="center-input-box">
@@ -466,8 +512,8 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-    import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyApxQJFS8Ph-rl6NcTDU3_FiyQ5He_UM6Y",
@@ -494,6 +540,9 @@
     const closeMemoryBtn = document.getElementById("close-memory-btn");
     const memoryListEl = document.getElementById("memory-list");
 
+    const zSide = document.getElementById("z-side");
+    const aSide = document.getElementById("a-side");
+
     let allMessagesGlobal = [];
 
     // Memory Bank Modal Controls
@@ -506,7 +555,7 @@
       memoryModal.style.display = "none";
     });
 
-    // Persistent Identity & Dynamic Layout Logic
+    // Persistent Identity & Dynamic Ordering Logic
     let currentUser = localStorage.getItem("chat_user_role");
 
     function setupUserRole(role) {
@@ -514,57 +563,20 @@
         modal.style.display = "none";
         centerInputBox.style.display = "flex";
 
-        const topSide = document.getElementById("top-side");
-        const bottomSide = document.getElementById("bottom-side");
-
         if (role === 'z') {
-          // ZANIEKE VIEW: Zanieke on TOP, Ayushman on BOTTOM
-          topSide.style.backgroundColor = "var(--bg-pink)";
-          bottomSide.style.backgroundColor = "var(--bg-yellow)";
+          // ZANIEKE logged in: Zanieke TOP, Ayushman BOTTOM
+          zSide.style.order = "1";
+          zSide.className = "side z-bg is-top";
 
-          topSide.innerHTML = `
-            <div class="side-header-container" style="margin-bottom: 6px;">
-              <div class="side-header">Zanieke 🌻</div>
-              <div class="latest-banner">
-                <span class="latest-label">Latest:</span> <span id="zanieke-latest-text">...</span>
-              </div>
-            </div>
-            <div class="bubble-container" id="zanieke-bubbles"></div>
-          `;
-
-          bottomSide.innerHTML = `
-            <div class="bubble-container" id="ayushman-bubbles"></div>
-            <div class="side-header-container" style="margin-top: 6px;">
-              <div class="side-header">Ayushman 💖</div>
-              <div class="latest-banner">
-                <span class="latest-label">Latest:</span> <span id="ayushman-latest-text">...</span>
-              </div>
-            </div>
-          `;
+          aSide.style.order = "2";
+          aSide.className = "side a-bg is-bottom";
         } else {
-          // AYUSHMAN VIEW: Ayushman on TOP, Zanieke on BOTTOM
-          topSide.style.backgroundColor = "var(--bg-yellow)";
-          bottomSide.style.backgroundColor = "var(--bg-pink)";
+          // AYUSHMAN logged in: Ayushman TOP, Zanieke BOTTOM
+          aSide.style.order = "1";
+          aSide.className = "side a-bg is-top";
 
-          topSide.innerHTML = `
-            <div class="side-header-container" style="margin-bottom: 6px;">
-              <div class="side-header">Ayushman 💖</div>
-              <div class="latest-banner">
-                <span class="latest-label">Latest:</span> <span id="ayushman-latest-text">...</span>
-              </div>
-            </div>
-            <div class="bubble-container" id="ayushman-bubbles"></div>
-          `;
-
-          bottomSide.innerHTML = `
-            <div class="bubble-container" id="zanieke-bubbles"></div>
-            <div class="side-header-container" style="margin-top: 6px;">
-              <div class="side-header">Zanieke 🌻</div>
-              <div class="latest-banner">
-                <span class="latest-label">Latest:</span> <span id="zanieke-latest-text">...</span>
-              </div>
-            </div>
-          `;
+          zSide.style.order = "2";
+          zSide.className = "side z-bg is-bottom";
         }
 
         updateUI(allMessagesGlobal);
@@ -622,22 +634,20 @@
 
     // Global UI Update Helper
     function updateUI(messages) {
+      const zLatest = document.getElementById("zanieke-latest-text");
+      const aLatest = document.getElementById("ayushman-latest-text");
+
       if (!messages || messages.length === 0) {
-        const zLatest = document.getElementById("zanieke-latest-text");
-        const aLatest = document.getElementById("ayushman-latest-text");
         if (zLatest) zLatest.innerText = "...";
         if (aLatest) aLatest.innerText = "...";
-        initBouncingBubbles([], "ayushman-bubbles");
         initBouncingBubbles([], "zanieke-bubbles");
+        initBouncingBubbles([], "ayushman-bubbles");
         renderMemoryBank();
         return;
       }
 
       const zMessages = messages.filter(m => m.sender === 'z');
       const aMessages = messages.filter(m => m.sender === 'a');
-
-      const zLatest = document.getElementById("zanieke-latest-text");
-      const aLatest = document.getElementById("ayushman-latest-text");
 
       if (zLatest) {
         zLatest.innerText = zMessages.length > 0 ? zMessages[zMessages.length - 1].text : "...";
@@ -646,9 +656,9 @@
         aLatest.innerText = aMessages.length > 0 ? aMessages[aMessages.length - 1].text : "...";
       }
 
-      // Render Bouncing Bubbles across sections
-      initBouncingBubbles(zMessages, "ayushman-bubbles");
-      initBouncingBubbles(aMessages, "zanieke-bubbles");
+      // Render Bouncing Bubbles in their respective containers
+      initBouncingBubbles(zMessages, "zanieke-bubbles");
+      initBouncingBubbles(aMessages, "ayushman-bubbles");
 
       if (memoryModal.style.display === "flex") {
         renderMemoryBank();
@@ -718,6 +728,8 @@
 
       const balls = [];
       const containerRect = container.getBoundingClientRect();
+      const boundWidth = containerRect.width > 50 ? containerRect.width : (window.innerWidth - 32);
+      const boundHeight = containerRect.height > 50 ? containerRect.height : (window.innerHeight / 2 - 50);
 
       messageList.forEach((msg, idx) => {
         const ball = document.createElement("div");
@@ -733,20 +745,24 @@
         container.appendChild(ball);
 
         const rect = ball.getBoundingClientRect();
+        const ballWidth = rect.width > 0 ? rect.width : 95;
+        const ballHeight = rect.height > 0 ? rect.height : 95;
         
         balls.push({
           element: ball,
-          x: Math.random() * Math.max(10, containerRect.width - rect.width - 10),
-          y: Math.random() * Math.max(10, containerRect.height - rect.height - 10),
+          x: Math.random() * Math.max(10, boundWidth - ballWidth - 10),
+          y: Math.random() * Math.max(10, boundHeight - ballHeight - 10),
           vx: (Math.random() - 0.5) * 2.2 || 1.2,
           vy: (Math.random() - 0.5) * 2.2 || 1.2,
-          width: rect.width,
-          height: rect.height
+          width: ballWidth,
+          height: ballHeight
         });
       });
 
       function updatePhysics() {
         const currentRect = container.getBoundingClientRect();
+        const curW = currentRect.width > 50 ? currentRect.width : boundWidth;
+        const curH = currentRect.height > 50 ? currentRect.height : boundHeight;
 
         balls.forEach(b => {
           b.x += b.vx;
@@ -755,16 +771,16 @@
           if (b.x <= 0) {
             b.x = 0;
             b.vx *= -1;
-          } else if (b.x + b.width >= currentRect.width) {
-            b.x = Math.max(0, currentRect.width - b.width);
+          } else if (b.x + b.width >= curW) {
+            b.x = Math.max(0, curW - b.width);
             b.vx *= -1;
           }
 
           if (b.y <= 0) {
             b.y = 0;
             b.vy *= -1;
-          } else if (b.y + b.height >= currentRect.height) {
-            b.y = Math.max(0, currentRect.height - b.height);
+          } else if (b.y + b.height >= curH) {
+            b.y = Math.max(0, curH - b.height);
             b.vy *= -1;
           }
 
