@@ -146,18 +146,21 @@
       border-bottom: 2px solid rgba(0,0,0,0.08);
     }
 
-    .close-btn {
-      background: #E0E0E0;
-      border: none;
-      width: 32px;
-      height: 32px;
+    /* Small Circle Close Button */
+    .close-circle-btn {
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      font-weight: 800;
-      font-size: 1.1rem;
+      background: var(--text-main);
+      opacity: 0.5;
+      border: none;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .close-circle-btn:hover {
+      opacity: 1;
+      transform: scale(1.15);
     }
 
     .memory-list {
@@ -208,32 +211,36 @@
       margin: 4px 0;
     }
 
-    /* Top Floating Action Button: See Memories */
-    .memory-bank-btn {
+    /* SMALL SIDE ARROW FOR MEMORY BANK */
+    .memory-side-arrow {
       position: fixed;
-      top: calc(12px + env(safe-area-inset-top));
-      right: 16px;
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
       z-index: 100;
       background: var(--glass-white);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.6);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-family: inherit;
-      font-size: 0.85rem;
+      border: 1px solid rgba(255,255,255,0.7);
+      border-right: none;
+      padding: 14px 8px;
+      border-radius: 14px 0 0 14px;
+      font-size: 1rem;
       font-weight: 800;
       color: var(--text-main);
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      box-shadow: -4px 0 15px rgba(0, 0, 0, 0.12);
+      transition: padding 0.2s ease, background 0.2s ease;
+    }
+
+    .memory-side-arrow:hover {
+      padding-right: 12px;
+      background: #FFF;
     }
 
     /* MAIN APP CONTAINER: SPLIT TOP TO BOTTOM */
     .app-container {
       display: flex;
-      flex-direction: column; /* Stacked split */
+      flex-direction: column;
       width: 100%;
       height: 100vh;
       height: -webkit-fill-available;
@@ -262,14 +269,13 @@
       padding-bottom: calc(10px + env(safe-area-inset-bottom));
     }
 
-    /* Header Controls */
+    /* Header Containers */
     .side-header-container {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       z-index: 10;
-      margin-bottom: 6px;
     }
 
     .side-header {
@@ -315,10 +321,10 @@
     /* CIRCULAR, TRANSPARENT, BLUE-BORDERED BOUNCING BUBBLES */
     .bouncing-ball {
       position: absolute;
-      background: rgba(255, 255, 255, 0.35); /* Transparent glass */
+      background: rgba(255, 255, 255, 0.35);
       backdrop-filter: blur(8px);
-      border: 3px solid var(--bubble-blue-border); /* Blue Border */
-      border-radius: 50%; /* Circle shape */
+      border: 3px solid var(--bubble-blue-border);
+      border-radius: 50%;
       width: 95px;
       height: 95px;
       padding: 10px;
@@ -399,7 +405,7 @@
 </head>
 <body>
 
-  <button class="memory-bank-btn" id="open-memory-btn">📖 Memory Bank 🌻</button>
+  <button class="memory-side-arrow" id="open-memory-btn" title="Open Memory Bank">❮</button>
 
   <div class="bg-animation">
     <div class="bg-item" style="top: 10%; left: 10%;">🌻</div>
@@ -422,7 +428,7 @@
     <div class="modal-box memory-box">
       <div class="memory-header">
         <h2>Memory Bank 🌻</h2>
-        <button class="close-btn" id="close-memory-btn">✕</button>
+        <button class="close-circle-btn" id="close-memory-btn" title="Close"></button>
       </div>
       <div class="memory-list" id="memory-list"></div>
     </div>
@@ -430,7 +436,7 @@
 
   <div class="app-container">
     <div class="side" id="top-side">
-      <div class="side-header-container">
+      <div class="side-header-container" style="margin-bottom: 6px;">
         <div class="side-header">Ayushman 💖</div>
         <div class="latest-banner">
           <span class="latest-label">Latest:</span> <span id="ayushman-latest-text">...</span>
@@ -440,13 +446,13 @@
     </div>
 
     <div class="side" id="bottom-side">
-      <div class="side-header-container">
+      <div class="bubble-container" id="zanieke-bubbles"></div>
+      <div class="side-header-container" style="margin-top: 6px;">
         <div class="side-header">Zanieke 🌻</div>
         <div class="latest-banner">
           <span class="latest-label">Latest:</span> <span id="zanieke-latest-text">...</span>
         </div>
       </div>
-      <div class="bubble-container" id="zanieke-bubbles"></div>
     </div>
   </div>
 
@@ -546,10 +552,13 @@
       if (e.key === "Enter") sendMessage();
     });
 
-    // Delete message
+    // Delete message with CONFIRMATION
     window.deleteMessage = function(id) {
-      const singleMsgRef = ref(db, `comic_messages/${id}`);
-      remove(singleMsgRef);
+      const confirmed = confirm("Are you sure you want to delete this message?");
+      if (confirmed) {
+        const singleMsgRef = ref(db, `comic_messages/${id}`);
+        remove(singleMsgRef);
+      }
     };
 
     // Realtime Listener
